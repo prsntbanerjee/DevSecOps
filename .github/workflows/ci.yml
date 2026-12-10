@@ -38,8 +38,8 @@ jobs:
       - name: Semgrep (community + custom rules)
         run: >
           semgrep scan --error
-          --config p/default --config p/owasp-top-ten --config .semgrep.yml
-          --sarif --output semgrep.sarif services/
+          --config p/default --config p/owasp-top-ten --config project3/secureshop-app/.semgrep.yml
+          --sarif --output semgrep.sarif project3/secureshop-app/services/
       - name: Upload Semgrep results
         if: always()
         uses: github/codeql-action/upload-sarif@87ef0dc97def48aa960fbf026a2563ee9dbdb470 # v3
@@ -56,7 +56,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
             fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL \
-            --exit-code 1 services/
+            --ignorefile project3/secureshop-app/.trivyignore --exit-code 1 project3/secureshop-app/services/
 
   build-scan:
     name: build-scan
@@ -82,7 +82,7 @@ jobs:
       - name: Build image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          context: services/${{ matrix.service }}
+          context: project3/secureshop-app/services/${{ matrix.service }}
           load: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
 
@@ -91,11 +91,11 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/src" -w /src aquasec/trivy:latest@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
             image --severity HIGH,CRITICAL --ignore-unfixed \
-            --ignorefile .trivyignore --exit-code 1 \
+            --ignorefile project3/secureshop-app/.trivyignore --exit-code 1 \
             "$IMAGE:${{ github.sha }}"
 
       - name: Log in to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
@@ -103,27 +103,27 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push scanned image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         run: docker push "$IMAGE:${{ github.sha }}"
 
       - name: Get pushed digest
         id: digest
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         run: |
           ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${{ github.sha }}")
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "digest=${ref#*@}" >> "$GITHUB_OUTPUT"
 
       - name: Install Cosign
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
 
       - name: Sign image (keyless)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         run: cosign sign --yes "${{ steps.digest.outputs.ref }}"
 
       - name: Generate SBOM
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           image: ${{ steps.digest.outputs.ref }}
@@ -132,11 +132,11 @@ jobs:
           upload-artifact: false
 
       - name: Attest SBOM (signed)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         run: cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "${{ steps.digest.outputs.ref }}"
 
       - name: Build provenance (SLSA)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-name: ${{ env.IMAGE }}
@@ -146,7 +146,7 @@ jobs:
   promote:
     name: promote
     needs: [build-scan]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

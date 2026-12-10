@@ -1,7 +1,12 @@
 version: 2
 updates:
+  - package-ecosystem: terraform
+    directory: /secureshop-infra/envs/free
+    schedule:
+      interval: weekly
+
   - package-ecosystem: pip
-    directory: /services/api
+    directory: /project3/secureshop-app/services/api
     schedule:
       interval: weekly
     groups:
@@ -9,12 +14,12 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: docker
-    directory: /services/api
+    directory: /project3/secureshop-app/services/api
     schedule:
       interval: weekly
 
   - package-ecosystem: docker
-    directory: /services/web
+    directory: /project3/secureshop-app/services/web
     schedule:
       interval: weekly
 

@@ -6,9 +6,9 @@ From a static review of this repository. Nothing was deployed or executed. Highe
 
 | # | Issue | Fix |
 |---|---|---|
-| 1 | Workflows and Dependabot are in subfolders, so **no security gate runs** on GitHub | Split into one repo per project, or move configs to a root `.github/` with path filters and working directories |
+| 1 | Pre-commit configs sit in project subfolders, so a plain `pre-commit install` at the repository root does not find them | Merge them into a root config with per-project paths; CI still enforces most checks |
 | 2 | Terraform backend hard-codes bucket `secureshop-tfstate-212598081822` (`versions.tf`) | Create your own versioned, encrypted bucket; run `terraform init -reconfigure` |
-| 3 | The `promote` job needs an `<owner>/secureshop-gitops` repo and a `GITOPS_DEPLOY_KEY` secret | Create both, or remove the job |
+| 3 | Releases are off until `ENABLE_RELEASE=true`; `promote` then needs an `<owner>/secureshop-gitops` repo and a `GITOPS_DEPLOY_KEY` secret | Create both before setting the variable |
 | 4 | Per the journal, the Kyverno policy trusts one specific owner's registry and `ci.yml` identity | Update it in gitops when the owner, repo or workflow path changes, or signed images are rejected |
 | 5 | `SSM-SessionManagerRunShell` is account- and region-wide; it may already exist and changes all sessions | Import it, or use a dedicated account |
 | 6 | Key pair `secureshop-key` must already exist in AWS | Create it or remove `key_name` (this replaces a live instance) |
@@ -35,5 +35,4 @@ From a static review of this repository. Nothing was deployed or executed. Highe
 | 17 | `/healthz` does not check the database | Add a separate `/readyz` |
 | 18 | One connection per request | Use `psycopg_pool` |
 | 19 | RDS: single AZ, 1-day backups, no deletion protection, no final snapshot | Acceptable in a lab; change all four for production |
-| 20 | `project2/secureshop-infra` duplicates `secureshop-infra` and will drift | Delete one |
-| 21 | Stale docs: threat model mentions React and open SSH; the infra `.trivyignore` still cites SSH | Update at the next review |
+| 20 | Stale docs: threat model mentions React and open SSH; the infra `.trivyignore` still cites SSH | Update at the next review |

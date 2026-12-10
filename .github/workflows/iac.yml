@@ -31,16 +31,16 @@ jobs:
 
       - name: Terraform fmt and validate
         run: |
-          terraform fmt -check -recursive
-          terraform -chdir=envs/free init -backend=false -input=false
-          terraform -chdir=envs/free validate
+          terraform fmt -check -recursive secureshop-infra
+          terraform -chdir=secureshop-infra/envs/free init -backend=false -input=false
+          terraform -chdir=secureshop-infra/envs/free validate
 
       - name: Checkov (built-in and custom policies)
         uses: bridgecrewio/checkov-action@c13aafd679d3814a25067d10fcaf98c4f7594931 # v12
         with:
-          directory: envs/free
+          directory: secureshop-infra/envs/free
           framework: terraform
-          external_checks_dirs: policies
+          external_checks_dirs: secureshop-infra/policies
           quiet: true
           output_format: cli,sarif
           output_file_path: console,checkov.sarif
@@ -48,7 +48,7 @@ jobs:
       - name: Trivy (IaC misconfigurations)
         run: |
           docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
-            config --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 envs/free
+            config --severity HIGH,CRITICAL --ignorefile secureshop-infra/.trivyignore --exit-code 1 secureshop-infra/envs/free
 
       - name: Upload Checkov results to GitHub Security tab
         if: always()

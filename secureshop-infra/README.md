@@ -16,7 +16,7 @@ a private PostgreSQL database, plus the security gates that check it.
 | `versions.tf` | Providers and S3 remote state with native locking |
 | `variables.tf`, `outputs.tf` | Inputs (`key_name`, `lab_instance_type`) and outputs |
 
-Other folders: `policies/` (custom Checkov rule), `scripts/` (helpers), `docs/`, `.github/`.
+Other folders: `policies/` (custom Checkov rule), `scripts/` (helpers), `docs/`. CI lives in `/.github/workflows/iac.yml` at the repository root.
 
 ## Prerequisites
 
@@ -56,7 +56,7 @@ Tear down with `terraform destroy`. The database keeps **no final snapshot**.
 | Checkov + `CKV2_SECURESHOP_1` (RDS password must be AWS-managed) | yes | yes |
 | Trivy config, HIGH/CRITICAL | yes | yes |
 
-Enable locally with `pre-commit install`; the hooks also need `git-secrets`, TFLint, Checkov and Trivy.
+These hooks expect this folder to be the repository root (see [known issues](../docs/KNOWN-ISSUES.md)). They also need `git-secrets`, TFLint, Checkov and Trivy.
 CI validates only: it holds no AWS credentials and never applies.
 
 ## Scripts

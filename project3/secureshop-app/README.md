@@ -10,7 +10,7 @@ CI pipeline that scans, signs and promotes container images. Pipeline details: [
 | `services/api/` | FastAPI + psycopg on a minimal Chainguard image |
 | `services/web/` | Static page and Nginx reverse proxy with security headers |
 | `db/schema.sql` | Schema and least-privilege grants for `app_user` |
-| `.github/workflows/ci.yml` | CI and supply-chain pipeline |
+| `/.github/workflows/ci.yml` (repository root) | CI and supply-chain pipeline |
 | `.semgrep.yml` | Custom rule blocking string-built SQL (CWE-89) |
 | `.trivyignore`, `.zap/rules.tsv` | Documented scanner exceptions |
 

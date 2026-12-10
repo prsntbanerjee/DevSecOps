@@ -1,6 +1,6 @@
 # CI and supply-chain pipeline
 
-Defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Runs on pull requests and
+Defined in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml). Runs on pull requests and
 pushes to `main`.
 
 ```mermaid
@@ -20,13 +20,14 @@ flowchart LR
 | `build-scan` (main) | Pushes to GHCR, signs, attaches SBOM, records provenance | Any step errors |
 | `promote` (main) | Verifies signatures, commits digests to gitops | Signature is not from this workflow on `main` |
 
-On pull requests nothing is pushed or signed.
+Nothing is pushed or signed on pull requests, or on `main` unless the repository variable
+`ENABLE_RELEASE` is `true`.
 
 ## Required setup
 
 | Item | Why |
 |---|---|
-| `ci.yml` at the repository root's `.github/workflows/` | GitHub ignores it in subfolders |
+| Repository variable `ENABLE_RELEASE` = `true` | Publishing, signing and promotion are skipped without it |
 | `<owner>/secureshop-gitops` with `overlays/dev` | Promote target |
 | Secret `GITOPS_DEPLOY_KEY` (write, that repo only) | Promote push |
 | Ruleset requiring the CI checks on `main` | Otherwise failing PRs can merge |
