@@ -117,6 +117,9 @@ jobs:
       - name: Install Cosign
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # v3 changes the signature format; check the cluster's Kyverno policy before upgrading
+          cosign-release: v2.5.2
 
       - name: Sign image (keyless)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RELEASE == 'true'
@@ -153,6 +156,9 @@ jobs:
     steps:
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # v3 changes the signature format; check the cluster's Kyverno policy before upgrading
+          cosign-release: v2.5.2
 
       - name: Resolve digests and verify signatures
         id: d
