@@ -19,7 +19,7 @@ From a static review of this repository. Nothing was deployed or executed. Highe
 |---|---|---|---|
 | 7 | High | `POST /products` is **unauthenticated** and reachable from the internet via `/api/products` | Add authentication, or allow only GET in Nginx |
 | 8 | Medium | No rate limiting in the Nginx config, though the threat model (D1) plans it | Add `limit_req`, or a Traefik middleware |
-| 9 | Medium | The exception for CVE-2026-4775 expired 2026-10-24 | Refresh the Nginx base digest; the image gate fails if the fix is not in it |
+| 9 | Medium | The two Chainguard images in the API Dockerfile must stay on the same Python version, but Dependabot may update only one | Update both digests together, and check that pinned packages have wheels for that version |
 | 10 | Medium | `sslmode=require` encrypts but does not verify the database's identity | Use `verify-full` with the RDS CA bundle |
 | 11 | Medium | RDS log export is still skipped "until Day 18"; that log pipeline now exists | Enable PostgreSQL log exports, drop the `CKV_AWS_129` skip |
 | 12 | Low | FastAPI docs are public at `/api/docs` and `/api/openapi.json` | Disable them in production |

@@ -7,7 +7,7 @@ from the [engineering journal](../secureshop-infra/docs/journal.md), not from co
 
 | Tier | Runs on | Implementation | Isolation |
 |---|---|---|---|
-| Web | k3s namespace `web` | Nginx unprivileged, static HTML/JS | uid 101, security headers, GET/POST only on `/api/` |
+| Web | k3s namespace `web` | Nginx (non-root), static HTML/JS | uid 101, security headers, GET/POST only on `/api/` |
 | App | k3s namespace `app` | FastAPI + psycopg on a Chainguard image | uid 65532, no shell, no pip at runtime |
 | Data | RDS `db.t4g.micro` | PostgreSQL 18 | Private subnets, security group admits only the lab box, TLS forced |
 
