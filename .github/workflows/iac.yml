@@ -36,7 +36,7 @@ jobs:
           terraform -chdir=secureshop-infra/envs/free validate
 
       - name: Checkov (built-in and custom policies)
-        uses: bridgecrewio/checkov-action@c13aafd679d3814a25067d10fcaf98c4f7594931 # v12
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12
         with:
           directory: secureshop-infra/envs/free
           framework: terraform
